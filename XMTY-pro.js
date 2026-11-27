@@ -1,8 +1,3 @@
-//此版本优化了排版，提高了可读性。
-// Cloudflare Workers 部署。绑定 KV Namespace，变量名为 XMTY。
-// 可以在 Worker Settings -> Variables 中设置密码变量名： ADMIN_PASSWORD（密码：...）。
-// 未设置变量密码且 KV 中尚无密码时，默认密码为:admin888，请部署后立即修改。此版本优先使用KV密码，可不设置变量密码。
-
 const HTML =
   "<!DOCTYPE html>\n" +
   "<html lang=\"zh-CN\">\n" +
@@ -151,11 +146,11 @@ const HTML =
   "\n" +
   "        <!-- 搜索引擎组件 -->\n" +
   "        <div class=\"w-full max-w-2xl mb-16 relative z-[100]\">\n" +
-  "            <form id=\"search-form\" action=\"https://www.google.com/search\" method=\"get\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"relative\">\n" +
+  "            <form id=\"search-form\" action=\"https://cn.bing.com/search\" method=\"get\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"relative\">\n" +
   "                <div class=\"flex items-center glass-input rounded-2xl border border-slate-700/40 shadow-2xl focus-within:border-indigo-500/80 transition-all duration-300\">\n" +
   "                    <div class=\"relative pl-4\">\n" +
   "                        <button type=\"button\" aria-label=\"切换搜索引擎\" id=\"engine-btn\" onclick=\"toggleEngineMenu(event)\" class=\"flex items-center space-x-2 text-slate-400 hover:text-indigo-400 transition-colors py-4 pr-2 cursor-pointer\">\n" +
-  "                            <i id=\"engine-icon\" class=\"fab fa-google text-blue-400\"></i>\n" +
+  "                            <i id=\"engine-icon\" class=\"fab fa-microsoft text-teal-400\"></i>\n" +
   "                            <i class=\"fas fa-chevron-down text-xs opacity-50\"></i>\n" +
   "                        </button>\n" +
   "                        <div id=\"engine-menu\" class=\"absolute left-2 top-full mt-2 w-36 bg-slate-950/95 border border-slate-800 rounded-xl shadow-2xl hidden backdrop-blur-md overflow-hidden z-[110]\">\n" +
@@ -165,7 +160,7 @@ const HTML =
   "                            <button type=\"button\" onclick=\"selectEngine('github')\" class=\"w-full text-left px-4 py-2.5 hover:bg-indigo-600/20 text-sm flex items-center space-x-2 cursor-pointer\"><i class=\"fab fa-github text-slate-400\"></i> <span>GitHub</span></button>\n" +
   "                        </div>\n" +
   "                    </div>\n" +
-  "                    <input type=\"text\" id=\"search-input\" name=\"q\" data-i18n-placeholder=\"searchGoogle\" placeholder=\"在 Google 中搜索...\" autocomplete=\"off\" class=\"w-full bg-transparent border-none py-4 px-3 focus:outline-none focus:ring-0 text-base\">\n" +
+  "                    <input type=\"text\" id=\"search-input\" name=\"q\" data-i18n-placeholder=\"searchBing\" placeholder=\"在 必应 Bing 中搜索...\" autocomplete=\"off\" class=\"w-full bg-transparent border-none py-4 px-3 focus:outline-none focus:ring-0 text-base\">\n" +
   "                    <button type=\"submit\" aria-label=\"搜索\" class=\"mr-3 p-2.5 text-slate-400 hover:text-indigo-400 transition-colors\">\n" +
   "                        <i class=\"fas fa-search text-lg\"></i>\n" +
   "                    </button>\n" +
@@ -215,7 +210,7 @@ const HTML =
   "        let currentLang = localStorage.getItem('nav_lang') || 'zh';\n" +
   "        let expandedDynamicSections = {};\n" +
   "        let currentModalTarget = '';\n" +
-  "        let currentEngineKey = 'google';\n" +
+  "        let currentEngineKey = 'bing';\n" +
   "\n" +
   "        // 全局云端配置中心：整合了壁纸、分类区域 和 管理员密码\n" +
   "        let cloudConfig = { wallpaper: \"\", dynamicSections: [], adminPwd: \"\" };\n" +
@@ -692,7 +687,7 @@ const HTML =
   "        // --- 6. 搜索引擎配置 ---\n" +
   "        const engines = { google: { action: 'https://www.google.com/search', name: 'q', placeholderKey: 'searchGoogle', icon: 'fab fa-google text-blue-400' }, bing: { action: 'https://cn.bing.com/search', name: 'q', placeholderKey: 'searchBing', icon: 'fab fa-microsoft text-teal-400' }, baidu: { action: 'https://www.baidu.com/s', name: 'wd', placeholderKey: 'searchBaidu', icon: 'fas fa-paw text-red-400' }, github: { action: 'https://github.com/search', name: 'q', placeholderKey: 'searchGithub', icon: 'fab fa-github text-slate-400' } };\n" +
   "        function toggleEngineMenu(e) { e.stopPropagation(); document.getElementById('engine-menu').classList.toggle('hidden'); }\n" +
-  "        function selectEngine(key) { currentEngineKey = key; const form = document.getElementById('search-form'); const input = document.getElementById('search-input'); const icon = document.getElementById('engine-icon'); form.action = engines[key].action; input.name = engines[key].name; input.setAttribute('data-i18n-placeholder', engines[key].placeholderKey); input.placeholder = t(engines[key].placeholderKey); icon.className = engines[key].icon; document.getElementById('engine-menu').classList.add('hidden'); }\n" +
+  "        function selectEngine(key) { if (!engines[key]) key = 'bing'; currentEngineKey = key; localStorage.setItem('nav_search_engine', key); const form = document.getElementById('search-form'); const input = document.getElementById('search-input'); const icon = document.getElementById('engine-icon'); form.action = engines[key].action; input.name = engines[key].name; input.setAttribute('data-i18n-placeholder', engines[key].placeholderKey); input.placeholder = t(engines[key].placeholderKey); icon.className = engines[key].icon; document.getElementById('engine-menu').classList.add('hidden'); }\n" +
   "\n" +
   "        // --- 7. 动态区域链接管理 ---\n" +
   "        function openLinkModal(target) {\n" +
@@ -728,7 +723,7 @@ const HTML =
   "\n" +
   "        // --- 初始化运转 ---\n" +
   "        document.addEventListener('click', () => { document.getElementById('engine-menu').classList.add('hidden'); document.getElementById('theme-panel').classList.add('hidden'); });\n" +
-  "        checkAdminSession(); document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en'; applyLanguage(); updateClockAndGreeting(); initCloudData();\n" +
+  "        checkAdminSession(); document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en'; applyLanguage(); const savedEngine = localStorage.getItem('nav_search_engine'); selectEngine(savedEngine && engines[savedEngine] ? savedEngine : 'bing'); updateClockAndGreeting(); initCloudData();\n" +
   "    </script>\n" +
   "</body>\n" +
   "</html>";
